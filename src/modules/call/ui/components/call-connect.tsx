@@ -1,10 +1,10 @@
 import {Call,CallingState,StreamCall,StreamVideo,StreamVideoClient} from "@stream-io/video-react-sdk"
-import { LoaderIcon } from "lucide-react";
 import { useEffect,useState } from "react";
 import { useTRPC } from "@/trpc/client";
 import "@stream-io/video-react-sdk/dist/css/styles.css";
 import { useMutation } from "@tanstack/react-query";
 import { CallUI } from "./call-ui";
+import { CallLoading } from "./call-loading";
 
 interface Props{
     meetingId:string;
@@ -72,9 +72,7 @@ export const CallConnect = ({
 
     if(!client || !call){
         return(
-            <div className="flex h-screen items-center justify-center bg-radial from-sidebar-accent to-sidebar">
-                <LoaderIcon className="size-6 animate-spin text-white" />
-            </div>
+            <CallLoading />
         )
     }
     return(

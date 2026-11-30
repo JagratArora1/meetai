@@ -1,8 +1,8 @@
 "use client";
-import { LoaderIcon } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import {generateAvatarUri} from "@/lib/avatar";
 import { CallConnect } from "./call-connect";
+import { CallLoading } from "./call-loading";
 
 interface Props{
     meetingId:string;
@@ -13,9 +13,7 @@ export const CallProvider = ({meetingId,meetingName}:Props) => {
     const {data,isPending} =authClient.useSession();
     if(!data || isPending){
         return(
-            <div className="flex h-screen items-center justify-center bg-radial from-sidebar-accent to-sidebar">
-                <LoaderIcon className="size-6 animate-spin text-white" />
-            </div>
+            <CallLoading label="Loading your account…" />
         )
     }
     return(
