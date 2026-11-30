@@ -11,6 +11,7 @@ interface ResponsiveDialogProps {
     onOpenChange: (open: boolean) => void;
 }
 
+/** A centred dialog on desktop and a bottom drawer on phones, with the same header. */
 export const ResponsiveDialog = ({
     title,
     description,
@@ -24,13 +25,13 @@ export const ResponsiveDialog = ({
         return (
             <Drawer open={open} onOpenChange={onOpenChange}>
                 <DrawerContent>
-                    <DrawerHeader>
-                        <DrawerTitle>{title}</DrawerTitle>
+                    <DrawerHeader className="px-5 pt-5 pb-2 text-left">
+                        <DrawerTitle className="text-lg tracking-tight">{title}</DrawerTitle>
                         <DrawerDescription>{description}</DrawerDescription>
                     </DrawerHeader>
-                        <div className="p-4">
-                            {children}
-                        </div>
+                    <div className="overflow-y-auto px-5 pt-2 pb-6">
+                        {children}
+                    </div>
                 </DrawerContent>
             </Drawer>
         );
@@ -38,9 +39,9 @@ export const ResponsiveDialog = ({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>{title}</DialogTitle>
+            <DialogContent className="gap-6 sm:max-w-lg">
+                <DialogHeader className="gap-1.5">
+                    <DialogTitle className="text-lg tracking-tight">{title}</DialogTitle>
                     <DialogDescription>{description}</DialogDescription>
                 </DialogHeader>
                 {children}

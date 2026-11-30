@@ -1,18 +1,26 @@
 import { Loader2Icon } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-interface Props{
+interface Props {
     title: string;
     description: string;
+    className?: string;
 }
 
-export const LoadingState = ({title,description}:Props) => {
+export const LoadingState = ({ title, description, className }: Props) => {
     return (
-        <div className="py-4 px-8 flex flex-1 items-center justify-center">
-            <div className="flex flex-col items-center justify-center gap-y-6 bg-background rounded-lg p-10 shadow-sm">
-                <Loader2Icon className="size-6 animate-spin text-primary" />
-                <div className="flex flex-col gap-y-2 text-center">
-                    <h6 className="text-lg font-medium">{title}</h6>
-                    <p className="text-sm">{description}</p>
+        <div
+            role="status"
+            aria-live="polite"
+            className={cn("flex flex-1 items-center justify-center py-12", className)}
+        >
+            <div className="flex flex-col items-center gap-4 text-center">
+                <div className="flex size-11 items-center justify-center rounded-xl border bg-card shadow-xs">
+                    <Loader2Icon aria-hidden className="size-5 animate-spin text-primary" />
+                </div>
+                <div className="space-y-1">
+                    <p className="text-sm font-medium text-foreground">{title}</p>
+                    <p className="text-sm text-muted-foreground">{description}</p>
                 </div>
             </div>
         </div>
