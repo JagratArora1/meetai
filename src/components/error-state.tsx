@@ -1,19 +1,33 @@
-import { AlertCircleIcon } from "lucide-react";
+import { RotateCcwIcon, TriangleAlertIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
-interface Props{
+interface Props {
     title: string;
     description: string;
+    /** Shows a "Try again" button that calls this. */
+    onRetry?: () => void;
+    className?: string;
 }
 
-export const ErrorState = ({title,description}:Props) => {
+export const ErrorState = ({ title, description, onRetry, className }: Props) => {
     return (
-        <div className="py-4 px-8 flex flex-1 items-center justify-center">
-            <div className="flex flex-col items-center justify-center gap-y-6 bg-background rounded-lg p-10 shadow-sm">
-                <AlertCircleIcon className="size-6 text-red-500" />
-                <div className="flex flex-col gap-y-2 text-center">
-                    <h6 className="text-lg font-medium">{title}</h6>
-                    <p className="text-sm">{description}</p>
+        <div className={cn("flex flex-1 items-center justify-center py-10", className)}>
+            <div
+                role="alert"
+                className="flex w-full max-w-md flex-col items-center rounded-xl border bg-card px-6 py-10 text-center shadow-xs"
+            >
+                <div className="flex size-12 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
+                    <TriangleAlertIcon aria-hidden className="size-5" />
                 </div>
+                <h2 className="mt-4 text-base font-semibold text-foreground">{title}</h2>
+                <p className="mt-1.5 text-sm text-muted-foreground">{description}</p>
+                {onRetry ? (
+                    <Button variant="outline" size="sm" className="mt-6" onClick={onRetry}>
+                        <RotateCcwIcon />
+                        Try again
+                    </Button>
+                ) : null}
             </div>
         </div>
     );

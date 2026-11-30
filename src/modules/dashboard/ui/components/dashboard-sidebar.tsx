@@ -1,16 +1,37 @@
 "use client";
-import { Separator } from "@/components/ui/separator";
-import { Sidebar,SidebarContent,SidebarFooter,SidebarGroup,SidebarGroupContent,SidebarHeader,SidebarMenu,SidebarMenuButton,SidebarMenuItem } from "@/components/ui/sidebar";
-import { cn } from "@/lib/utils";
-import { BotIcon, StarIcon, VideoIcon } from "lucide-react";
-import Image from "next/image";
+import {
+    Sidebar,
+    SidebarContent,
+    SidebarFooter,
+    SidebarGroup,
+    SidebarGroupContent,
+    SidebarGroupLabel,
+    SidebarHeader,
+    SidebarMenu,
+    SidebarMenuButton,
+    SidebarMenuItem,
+    SidebarRail,
+    useSidebar,
+} from "@/components/ui/sidebar";
+import { BotIcon, HouseIcon, SparklesIcon, VideoIcon, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { BrandMark } from "@/components/brand";
 import { DashboardTrial } from "./dashboard-trial";
-// import path from "path";
 import { DashboardUserButton } from "./dashboard-user-button";
 
-const firstSection = [
+interface NavItem {
+    icon: LucideIcon;
+    label: string;
+    href: string;
+}
+
+const workspaceSection: NavItem[] = [
+    {
+        icon: HouseIcon,
+        label: "Home",
+        href: "/",
+    },
     {
         icon: VideoIcon,
         label: "Meetings",
@@ -23,82 +44,85 @@ const firstSection = [
     }
 ];
 
-const secondSection = [
+const accountSection: NavItem[] = [
     {
-        icon: StarIcon,
+        icon: SparklesIcon,
         label: "Upgrade",
         href: "/upgrade",
     }
 ];
 
-export const DashboardSidebar = () => {
+// A section stays active on its detail pages too (/agents/abc keeps "Agents" highlighted).
+const isActivePath = (pathname: string, href: string) =>
+    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+
+const NavMenu = ({ items }: { items: NavItem[] }) => {
     const pathname = usePathname();
+    const { isMobile, setOpenMobile } = useSidebar();
+    return (
+        <SidebarMenu>
+            {items.map((item) => {
+                const isActive = isActivePath(pathname, item.href);
+                return (
+                    <SidebarMenuItem key={item.href}>
+                        <SidebarMenuButton
+                            asChild
+                            isActive={isActive}
+                            tooltip={item.label}
+                            className="group/nav h-9 gap-3 font-medium text-sidebar-foreground transition-colors hover:text-sidebar-accent-foreground data-[active=true]:bg-background data-[active=true]:text-foreground data-[active=true]:shadow-xs data-[active=true]:ring-1 data-[active=true]:ring-sidebar-border"
+                        >
+                            <Link
+                                href={item.href}
+                                aria-current={isActive ? "page" : undefined}
+                                onClick={() => {
+                                    // The mobile sidebar is a sheet; close it once a page is picked.
+                                    if (isMobile) setOpenMobile(false);
+                                }}
+                            >
+                                <item.icon className="text-muted-foreground transition-colors group-hover/nav:text-foreground group-data-[active=true]/nav:text-primary" />
+                                <span>{item.label}</span>
+                            </Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                );
+            })}
+        </SidebarMenu>
+    );
+};
+
+export const DashboardSidebar = () => {
     return(
-        <Sidebar>
-            <SidebarHeader className="text-sidebar-accent-foreground">
-                <Link href="/" className="flex items-center gap-2 px-2 pt-2">
-                    <Image src="/logo.svg" height={36} width={36} alt="Meet.AI" />
-                    <p className="text-2xl font-semibold">Meet.AI</p>
+        <Sidebar variant="inset" collapsible="icon">
+            <SidebarHeader className="px-2 pt-3 pb-2">
+                <Link
+                    href="/"
+                    className="flex h-10 items-center gap-2.5 rounded-lg px-1.5 outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring group-data-[collapsible=icon]:px-0"
+                >
+                    <BrandMark className="size-7" />
+                    <span className="truncate text-lg font-semibold tracking-tight text-foreground group-data-[collapsible=icon]:hidden">
+                        Meet.AI
+                    </span>
                 </Link>
             </SidebarHeader>
-            <div className="px-4 py-2">
-                <Separator className="opacity-10 text-[#5D6B68]" />
-            </div>
             <SidebarContent>
                 <SidebarGroup>
+                    <SidebarGroupLabel>Workspace</SidebarGroupLabel>
                     <SidebarGroupContent>
-                        <SidebarMenu>
-                            {firstSection.map((item) => (
-                                <SidebarMenuItem key={item.href}>
-                                    <SidebarMenuButton asChild className={cn(
-                                        "h-10 hover:bg-linear-to-r/oklch border border-transparent hover:border-[#5D6B68]/10 from-sidebar-accent from-5% via-30% via-sidebar/50 to-sidebar/50",
-                                        pathname === item.href && "bg-linear-to-r/oklch border border-[#5D6B68]/10"
-                                    )}
-                                        isActive={pathname === item.href}
-                                    >
-                                        <Link href={item.href}>
-                                            <item.icon className="size-5" />
-                                            <span className="text-sm font-medium tracking-tight">
-                                                {item.label}
-                                            </span>
-                                        </Link>
-                                    </SidebarMenuButton>
-                                </SidebarMenuItem>
-                            ))}
-                        </SidebarMenu>
+                        <NavMenu items={workspaceSection} />
                     </SidebarGroupContent>
                 </SidebarGroup>
-                    <div className="px-4 py-2">
-                        <Separator className="opacity-10 text-[#5D6B68]" />
-                    </div>
                 <SidebarGroup>
+                    <SidebarGroupLabel>Account</SidebarGroupLabel>
                     <SidebarGroupContent>
-                        <SidebarMenu>
-                            {secondSection.map((item) => (
-                                <SidebarMenuItem key={item.href}>
-                                    <SidebarMenuButton asChild className={cn(
-                                        "h-10 hover:bg-linear-to-r/oklch border border-transparent hover:border-[#5D6B68]/10 from-sidebar-accent from-5% via-30% via-sidebar/50 to-sidebar/50",
-                                        pathname === item.href && "bg-linear-to-r/oklch border border-[#5D6B68]/10"
-                                    )}
-                                        isActive={pathname === item.href}
-                                    >
-                                        <Link href={item.href}>
-                                            <item.icon className="size-5" />
-                                            <span className="text-sm font-medium tracking-tight">
-                                                {item.label}
-                                            </span>
-                                        </Link>
-                                    </SidebarMenuButton>
-                                </SidebarMenuItem>
-                            ))}
-                        </SidebarMenu>
+                        <NavMenu items={accountSection} />
                     </SidebarGroupContent>
                 </SidebarGroup>
             </SidebarContent>
-            <SidebarFooter className="text-white">
+            <SidebarFooter className="gap-3">
                 <DashboardTrial/>
                 <DashboardUserButton />
             </SidebarFooter>
+            <SidebarRail />
         </Sidebar>
     )
 }

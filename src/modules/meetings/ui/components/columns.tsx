@@ -4,77 +4,59 @@ import { ColumnDef } from "@tanstack/react-table"
 import type { DataTableFeatures } from "@/components/data-table"
 import { MeetingGetMany } from "../../types"
 import { GeneratedAvatar } from "@/components/generated-avatar"
-import { CircleCheckIcon,CircleXIcon,LoaderIcon,CornerDownRightIcon, ClockArrowUpIcon, ClockFadingIcon } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
-import { cn, formatDuration } from "@/lib/utils"
+import { ClockFadingIcon } from "lucide-react"
+import { formatDuration } from "@/lib/utils"
+import { StatusBadge } from "./status-badge"
 
-
-const statusIconMap = {
-    upcoming:ClockArrowUpIcon,
-    active:LoaderIcon,
-    completed:CircleCheckIcon,
-    processing:LoaderIcon,
-    cancelled:CircleXIcon,
-}
-
-const statusColorMap = {
-    upcoming:"bg-yellow-500/20 text-yellow-800 border-yellow-800/5",
-    active:"bg-blue-500/20 text-blue-800 border-blue-800/5",
-    completed:"bg-emerald-500/20 text-emerald-800 border-emerald-800/5",
-    processing:"bg-gray-500/20 text-gray-800 border-gray-800/5",
-    cancelled:"bg-rose-500/20 text-rose-800 border-rose-800/5",
-}
 
 export const columns: ColumnDef<DataTableFeatures, MeetingGetMany[number]>[] = [
   {
     accessorKey: "name",
-    header: "Meeting Name",
+    header: "Meeting",
     cell:({row}) => (
-        <div className="flex flex-col gap-y-1">
-            <span className="font-semibold capitalize">{row.original.name}</span>
-                <div className="flex items-center gap-x-2">
-                    <div className="flex items-center gap-x-1">
-                        <CornerDownRightIcon className="size-3 text-muted-foreground" />
-                        <span className="text-sm text-muted-foreground max-w-[200px] truncate capitalize">{row.original.agent.name}</span>
-                    </div>
-                    <GeneratedAvatar
-                        variant="botttsNeutral"
-                        seed={row.original.agent.name}
-                        classname="size-4"
-                    />
-                    <span className="text-sm text-muted-foreground">
-                        {row.original.startedAt ? format(row.original.startedAt, "MMM d"):""}
-                    </span>
-                </div>
+        <div className="flex min-w-0 items-center gap-3">
+            <GeneratedAvatar
+                variant="botttsNeutral"
+                seed={row.original.agent.name}
+                classname="size-9 shrink-0 rounded-lg border bg-muted"
+            />
+            <div className="min-w-0">
+                <p className="max-w-[11rem] truncate font-medium text-foreground sm:max-w-xs lg:max-w-sm">
+                    {row.original.name}
+                </p>
+                <p className="max-w-[11rem] truncate text-sm text-muted-foreground sm:max-w-xs">
+                    with {row.original.agent.name}
+                </p>
             </div>
+        </div>
         )
     },
     {
         accessorKey:"status",
         header:"Status",
-        cell:({row}) => {
-            const Icon = statusIconMap[row.original.status as keyof typeof statusIconMap];
-            return(
-                <Badge
-                    variant="outline"
-                    className={cn("capitalize [&>svg]:size-4 text-muted-foreground", statusColorMap[row.original.status as keyof typeof statusColorMap])}
-                >
-                    <Icon
-                        className={cn(row.original.status === "processing" && "animate-spin")}
-                    />
-                    {row.original.status}
-                </Badge>
-            )
-        }
+        cell:({row}) => <StatusBadge status={row.original.status} />,
     },
     {
         accessorKey:"duration",
-        header:"duration",
+        header:"Duration",
+        meta:{ className:"hidden sm:table-cell" },
         cell:({row}) => (
-            <Badge variant="outline" className="capitalize [&>svg]:size-4 flex items-center gap-x-2">
-                <ClockFadingIcon className="text-blue-700" />
-                {row.original.duration ? formatDuration(row.original.duration):"No duration"}
-            </Badge>
+            <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground tabular-nums">
+                <ClockFadingIcon aria-hidden className="size-4" />
+                {row.original.duration ? formatDuration(row.original.duration) : "No duration"}
+            </span>
+        ),
+    },
+    {
+        accessorKey:"startedAt",
+        header:"Date",
+        meta:{ className:"hidden lg:table-cell" },
+        cell:({row}) => (
+            <span className="text-sm text-muted-foreground tabular-nums">
+                {row.original.startedAt
+                    ? format(new Date(row.original.startedAt), "MMM d, yyyy")
+                    : "Not started"}
+            </span>
         ),
     },
 ];

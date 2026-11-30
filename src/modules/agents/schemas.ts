@@ -1,7 +1,7 @@
 import {z} from 'zod';
 
-const AGENT_NAME_MAX_LENGTH = 100;
-const AGENT_INSTRUCTIONS_MAX_LENGTH = 4000;
+export const AGENT_NAME_MAX_LENGTH = 100;
+export const AGENT_INSTRUCTIONS_MAX_LENGTH = 4000;
 
 export const agentsInsertSchema = z.object({
     name: z.string()

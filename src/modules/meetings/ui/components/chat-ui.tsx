@@ -11,9 +11,11 @@ import {
     defaultMessageActionSet,
     useCreateChatClient,
 } from "stream-chat-react";
+import { useTheme } from "next-themes";
 import { useTRPC } from "@/trpc/client";
 import { LoadingState } from "@/components/loading-state";
 import { ErrorState } from "@/components/error-state";
+import { SparklesIcon } from "lucide-react";
 import "stream-chat-react/dist/css/index.css";
 
 // stream-chat-react v15 only opens threads inside its ChatView workspace layout, which this
@@ -38,6 +40,7 @@ export const ChatUI = ({
     userImage,
 }:ChatUIProps) => {
     const trpc = useTRPC();
+    const { resolvedTheme } = useTheme();
     const {mutateAsync: generateChatToken} = useMutation(
         trpc.meetings.generateChatToken.mutationOptions(),
     )
@@ -72,31 +75,45 @@ export const ChatUI = ({
     if(failed){
         return(
             <ErrorState
-                title="Error loading chat"
-                description="Please try again later"
+                title="Couldn't load the chat"
+                description="Something went wrong while connecting to the chat. Please try again later."
             />
         )
     }
     if(!client || !channel){
         return(
-            <LoadingState
-                title="Loading Chat"
-                description="This may take a few seconds"
-            />
+            <div className="rounded-xl border bg-card shadow-xs">
+                <LoadingState
+                    title="Connecting to the chat"
+                    description="This may take a few seconds"
+                />
+            </div>
         )
     }
     return(
-        <div className="bg-white rounded-lg border overflow-hidden">
-            <Chat client={client}>
+        <section className="meetai-chat overflow-hidden rounded-xl border bg-card shadow-xs">
+            <div className="flex items-center gap-2 border-b px-5 py-4">
+                <div className="flex size-7 items-center justify-center rounded-md bg-primary/10 text-primary">
+                    <SparklesIcon aria-hidden className="size-4" />
+                </div>
+                <div>
+                    <h2 className="text-sm font-semibold text-foreground">Ask AI about this meeting</h2>
+                    <p className="text-xs text-muted-foreground">Answers are based on the meeting summary.</p>
+                </div>
+            </div>
+            <Chat
+                client={client}
+                theme={resolvedTheme === "dark" ? "messaging str-chat__theme-dark" : "messaging light"}
+            >
                 <WithComponents overrides={{MessageActions:ChatMessageActions}}>
                     <Channel channel={channel}>
-                        <div className="flex-1 overflow-y-auto max-h-[calc(100vh-23rem)] border-b">
+                        <div className="h-[min(60vh,32rem)] min-h-80 overflow-y-auto border-b">
                             <MessageList/>
                         </div>
                         <MessageComposer/>
                     </Channel>
                 </WithComponents>
             </Chat>
-        </div>
+        </section>
     )
 }

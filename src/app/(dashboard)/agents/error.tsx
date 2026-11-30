@@ -1,11 +1,17 @@
 "use client";
 import { ErrorState } from "@/components/error-state";
 
-const ErrorPage = () => {
+interface Props {
+    error: Error & { digest?: string };
+    reset: () => void;
+}
+
+const ErrorPage = ({ reset }: Props) => {
     return(
         <ErrorState
-            title="Error loading agents"
-            description="There was an error while trying to load the agents. Please try again later."
+            title="Couldn't load your agents"
+            description="Something went wrong while loading your agents. Please try again."
+            onRetry={reset}
         />
     )
 }

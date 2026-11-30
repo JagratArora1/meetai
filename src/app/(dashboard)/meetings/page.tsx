@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { auth } from "@/lib/auth";
 import { MeetingsListHeader } from "@/modules/meetings/ui/components/meetings-list-header";
 import { MeetingsView, MeetingsViewError, MeetingsViewLoading } from "@/modules/meetings/ui/views/meetings-view";
@@ -9,6 +10,8 @@ import { Suspense } from "react";
 import { ErrorBoundary } from "react-error-boundary";
 import { loadSearchParams } from "@/modules/meetings/params";
 import type { SearchParams } from "nuqs/server";
+
+export const metadata: Metadata = { title: "Meetings" };
 
 interface Props {
     searchParams:Promise<SearchParams>;

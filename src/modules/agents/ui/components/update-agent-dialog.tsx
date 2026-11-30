@@ -13,7 +13,7 @@ export const UpdateAgentDialog = ({
     initialValues,
 }:UpdateAgentDialogProps) => {
     return (
-        <ResponsiveDialog title="Edit Agent" description="Edit the agent details" open={open} onOpenChange={onOpenChange}>
+        <ResponsiveDialog title="Edit agent" description="Update the agent's name and instructions." open={open} onOpenChange={onOpenChange}>
             <AgentForm 
                 onSuccess={()=>onOpenChange(false)}
                 onCancel={()=>onOpenChange(false)}

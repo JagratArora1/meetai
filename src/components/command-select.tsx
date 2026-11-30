@@ -1,5 +1,5 @@
 import { ReactNode,useState } from "react";
-import { ChevronsUpDownIcon } from "lucide-react";
+import { CheckIcon, ChevronsUpDownIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
 import { CommandEmpty,CommandInput,CommandList,CommandResponsiveDialog, CommandItem } from "./ui/command";
@@ -34,26 +34,47 @@ export const CommandSelect = ({
     }
     return(
         <>
-            <Button onClick={() => setOpen(true)} type="button" variant="outline" className={cn("h-9 justify-between font-normal px-2", !selectedOptions && "text-muted-foreground" , className)}>
-                <div>
+            <Button
+                onClick={() => setOpen(true)}
+                type="button"
+                variant="outline"
+                aria-haspopup="dialog"
+                aria-expanded={open}
+                className={cn(
+                    "h-9 justify-between gap-2 px-3 font-normal shadow-xs",
+                    !selectedOptions && "text-muted-foreground",
+                    className,
+                )}
+            >
+                <div className="flex min-w-0 items-center truncate">
                     {selectedOptions?.children ?? placeholder}
                 </div>
-                <ChevronsUpDownIcon />
+                <ChevronsUpDownIcon className="text-muted-foreground" />
             </Button>
-            <CommandResponsiveDialog shouldFilter={!onSearch} open={open} onOpenChange={handleOpenChange}>
+            <CommandResponsiveDialog
+                title={placeholder}
+                description="Search and pick an option"
+                shouldFilter={!onSearch}
+                open={open}
+                onOpenChange={handleOpenChange}
+            >
                 <CommandInput placeholder="Search..." onValueChange={onSearch} />
-                <CommandList>
+                <CommandList className="p-1">
                     <CommandEmpty>
-                        <span className="text-muted-foreground text-sm">
-                            No options found
-                        </span>
+                        No options found
                     </CommandEmpty>
                     {options.map((option) => (
                         <CommandItem key={option.id} onSelect={() => {
                             onSelect(option.value)
                             setOpen(false);
                         }}>
-                            {option.children}
+                            <div className="flex min-w-0 flex-1 items-center">{option.children}</div>
+                            <CheckIcon
+                                className={cn(
+                                    "ml-auto text-primary",
+                                    option.value === value ? "opacity-100" : "opacity-0",
+                                )}
+                            />
                         </CommandItem>
                     ))}
                 </CommandList>

@@ -1,20 +1,40 @@
 "use client";
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { CreditCardIcon, PackageOpenIcon } from "lucide-react";
 import { useTRPC } from "@/trpc/client";
 import { authClient } from "@/lib/auth-client";
 import { ErrorState } from "@/components/error-state";
-import { LoadingState } from "@/components/loading-state";
+import { EmptyState } from "@/components/empty-state";
+import { PageHeader } from "@/components/page-header";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { MAX_FREE_AGENTS, MAX_FREE_MEETINGS } from "../../constants";
 import { PricingCard } from "../components/pricing-card";
 
 export const UpgradeViewLoading = () => {
     return(
-        <LoadingState title="Loading" description="This may take a few seconds" />
+        <div role="status" aria-live="polite" className="flex flex-col gap-8">
+            <div className="flex flex-col gap-2">
+                <Skeleton className="h-8 w-56" />
+                <Skeleton className="h-4 w-72" />
+            </div>
+            <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+                {Array.from({ length: 3 }).map((_, index) => (
+                    <Skeleton key={index} className="h-96 rounded-2xl" />
+                ))}
+            </div>
+            <span className="sr-only">Loading plans…</span>
+        </div>
     )
 }
 
 export const UpgradeViewError = () => {
     return(
-        <ErrorState title="Error" description="Please try again later" />
+        <ErrorState
+            title="Couldn't load the plans"
+            description="Something went wrong while loading the available plans. Please try again."
+            onRetry={() => window.location.reload()}
+        />
     )
 }
 
@@ -28,16 +48,38 @@ export const UpgradeView = () => {
     )
 
     return(
-        <div className="flex-1 py-4 px-4 md:px-8 flex flex-col gap-y-10">
-            <div className="mt-1 flex-1 flex flex-col gap-y-10 items-center">
-                <h5 className="font-medium text-2xl md:text-3xl">
-                    You are on the{" "}
-                    <span className="font-semibold text-primary">
-                        {currentSubscription?.name ?? "Free"}
-                    </span>{" "}
-                    plan
-                </h5>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="flex flex-col gap-8">
+            <PageHeader
+                title="Plans and billing"
+                description={
+                    <>
+                        You are on the{" "}
+                        <span className="font-semibold text-primary">
+                            {currentSubscription?.name ?? "Free"}
+                        </span>{" "}
+                        plan.
+                        {!currentSubscription
+                            ? ` The free plan includes up to ${MAX_FREE_AGENTS} agents and ${MAX_FREE_MEETINGS} meetings.`
+                            : null}
+                    </>
+                }
+                actions={
+                    currentSubscription ? (
+                        <Button variant="outline" onClick={() => authClient.customer.portal()}>
+                            <CreditCardIcon />
+                            Manage billing
+                        </Button>
+                    ) : null
+                }
+            />
+            {products.length === 0 ? (
+                <EmptyState
+                    icon={PackageOpenIcon}
+                    title="No plans available"
+                    description="There are no plans to choose from right now. Please check back later."
+                />
+            ) : (
+                <div className="grid items-stretch gap-6 md:grid-cols-2 xl:grid-cols-3">
                     {products.map((product) => {
                         const isCurrentProduct = currentSubscription?.id === product.id;
                         const isPremium = !!currentSubscription;
@@ -50,11 +92,14 @@ export const UpgradeView = () => {
                             buttonText = "Change Plan";
                             onClick = () => authClient.customer.portal();
                         }
+                        const badge = product.metadata.badge;
                         return (
                             <PricingCard
                                 key={product.id}
                                 buttonText={buttonText}
                                 onClick={onClick}
+                                isCurrent={isCurrentProduct}
+                                badge={typeof badge === "string" ? badge : null}
                                 variant={
                                     product.metadata.variant === "highlighted"
                                         ? "highlighted"
@@ -81,7 +126,7 @@ export const UpgradeView = () => {
                         )
                     })}
                 </div>
-            </div>
+            )}
         </div>
     )
 }

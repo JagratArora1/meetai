@@ -31,10 +31,10 @@ export const CallUI = ({meetingName}:Props) => {
         setShow("ended")
     }
     return(
-        <StreamTheme className="h-full">
-            {show === "lobby" && <CallLobby onJoin={handleJoin} />}
+        <StreamTheme className="meetai-call min-h-svh">
+            {show === "lobby" && <CallLobby onJoin={handleJoin} meetingName={meetingName} />}
             {show === "call" && <CallActive onLeave={handleLeave} meetingName={meetingName} />}
-            {show === "ended" && <CallEnded />}
+            {show === "ended" && <CallEnded meetingId={call?.id} />}
         </StreamTheme>
     )
 }

@@ -2,10 +2,19 @@ import { JSX,useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ResponsiveDialog } from "@/components/responsive-dialog";
 
+interface ConfirmOptions {
+    /** Label of the confirm button. Defaults to "Confirm". */
+    confirmLabel?: string;
+    /** Use the destructive button style, for deletes. */
+    destructive?: boolean;
+}
+
 export const useConfirm = (
     title:string,
     description:string,
+    options:ConfirmOptions = {},
 ): [() => JSX.Element, () => Promise<unknown>] => {
+    const { confirmLabel = "Confirm", destructive = false } = options;
     const [promise,setPromise] = useState<{
         resolve:(value:boolean) => void;
     } |null >(null);
@@ -37,19 +46,20 @@ export const useConfirm = (
             title={title}
             description={description}
         >
-            <div className="pt-4 w-full flex flex-col-reverse gap-y-2 lg:flex-row gap-x-2 items-center justify-end">
+            <div className="flex w-full flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                 <Button
                     onClick={handleCancel}
                     variant="outline"
-                    className="w-full lg:w-auto"
+                    className="w-full sm:w-auto"
                 >
                     Cancel
                 </Button>
                 <Button
                     onClick={handleConfirm}
-                    className="w-full lg:w-auto"
+                    variant={destructive ? "destructive" : "default"}
+                    className="w-full sm:w-auto"
                 >
-                    Confirm
+                    {confirmLabel}
                 </Button>
             </div>
         </ResponsiveDialog>

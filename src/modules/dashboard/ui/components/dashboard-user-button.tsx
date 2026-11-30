@@ -1,16 +1,34 @@
 import { authClient } from "@/lib/auth-client"
-import { DropdownMenu,DropdownMenuContent,DropdownMenuItem,DropdownMenuLabel,DropdownMenuSeparator,DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Drawer,DrawerContent,DrawerDescription,DrawerFooter,DrawerHeader,DrawerTitle,DrawerTrigger } from "@/components/ui/drawer";
+import { DropdownMenu,DropdownMenuContent,DropdownMenuGroup,DropdownMenuItem,DropdownMenuLabel,DropdownMenuSeparator,DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
+import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar";
+import { Skeleton } from "@/components/ui/skeleton";
 import { GeneratedAvatar } from "@/components/generated-avatar";
-import { ChevronDownIcon, CreditCardIcon, LogOutIcon } from "lucide-react";
+import { ChevronsUpDownIcon, CreditCardIcon, LogOutIcon, SparklesIcon } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useIsMobile } from "@/hooks/use-mobile";
-import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+interface UserAvatarProps {
+    name: string;
+    image?: string | null;
+    className?: string;
+}
+
+const UserAvatar = ({ name, image, className }: UserAvatarProps) => {
+    if (image) {
+        return (
+            <Avatar className={cn("rounded-lg", className)}>
+                <AvatarImage src={image} alt="" />
+            </Avatar>
+        );
+    }
+    return <GeneratedAvatar seed={name} variant="initials" classname={cn("rounded-lg", className)} />;
+};
 
 export const DashboardUserButton = () => {
     const router = useRouter();
-    const isMobile = useIsMobile();
+    const { isMobile } = useSidebar();
     const {data,isPending} = authClient.useSession();
     const onLogout = () => {
         authClient.signOut({
@@ -21,84 +39,74 @@ export const DashboardUserButton = () => {
             }
         })
     }
-    if(isPending || !data?.user){
+    if(isPending){
+        return (
+            <div className="flex items-center gap-2 p-2 group-data-[collapsible=icon]:p-0">
+                <Skeleton className="size-8 shrink-0 rounded-lg" />
+                <div className="flex flex-1 flex-col gap-1.5 group-data-[collapsible=icon]:hidden">
+                    <Skeleton className="h-3 w-24" />
+                    <Skeleton className="h-3 w-32" />
+                </div>
+            </div>
+        );
+    }
+    if(!data?.user){
         return null
     }
-    if(isMobile){
-        return(
-            <Drawer>
-                <DrawerTrigger className="rounded-lg border border-border/10 p-3 w-full flex items-center justify-between bg-white/5 hover:bg-white/10 overflow-hidden gap-x-2">
-                    {data.user.image ? (
-                    <Avatar>
-                        <AvatarImage src={data.user.image} />
-                    </Avatar>
-                ):(
-                    <GeneratedAvatar seed={data.user.name} variant="initials" classname="size-9 mr-3" />
-                )
-                    }
-                    <div className="flex flex-col gap-0.5 text-left overflow-hidden flex-1 min-w-0">
-                        <p className="text-sm truncate w-full">{data.user.name}</p>
-                        <p className="text-xs truncate w-full">{data.user.email}</p>
-                    </div>
-                    <ChevronDownIcon className="size-4 shrink-0" />
-                </DrawerTrigger>
-                <DrawerContent>
-                    <DrawerHeader>
-                        <DrawerTitle>{data.user.name}</DrawerTitle>
-                        <DrawerDescription>{data.user.email}</DrawerDescription>
-                    </DrawerHeader>
-                    <DrawerFooter>
-                        <Button variant="outline" onClick={()=>authClient.customer.portal()}>
-                            <CreditCardIcon className="size-4 text-black" />
-                            Billing
-                        </Button>
-                        <Button variant="outline" onClick={onLogout}>
-                            <LogOutIcon className="size-4 text-black" />
-                            Logout
-                        </Button>
-                    </DrawerFooter>
-                </DrawerContent>
-            </Drawer>
-        )
-    }
     return(
-        <DropdownMenu>
-            <DropdownMenuTrigger className="rounded-lg border border-border/10 p-3 w-full flex items-center justify-between bg-white/5 hover:bg-white/10 overflow-hidden gap-x-2">
-                {data.user.image ? (
-                    <Avatar>
-                        <AvatarImage src={data.user.image} />
-                    </Avatar>
-                ):(
-                    <GeneratedAvatar seed={data.user.name} variant="initials" classname="size-9 mr-3" />
-                )
-            }
-            <div className="flex flex-col gap-0.5 text-left overflow-hidden flex-1 min-w-0">
-                <p className="text-sm truncate w-full">{data.user.name}</p>
-                <p className="text-xs truncate w-full">{data.user.email}</p>
-            </div>
-            <ChevronDownIcon className="size-4 shrink-0" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" side="right" className="w-72">
-                <DropdownMenuLabel>
-                    <div className="flex flex-col gap-1">
-                        <span className="font-medium truncate">
-                            {data.user.name}
-                        </span>
-                        <span className="text-sm font-normal text-muted-foreground truncate">
-                            {data.user.email}
-                        </span>
-                    </div>
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem className="cursor-pointer flex items-center justify-between" onClick={()=>authClient.customer.portal()}>
-                    Billing
-                    <CreditCardIcon className="size-4" />
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={onLogout} className="cursor-pointer flex items-center justify-between">
-                    Logout
-                    <LogOutIcon className="size-4" /> 
-                </DropdownMenuItem>
-            </DropdownMenuContent>
-        </DropdownMenu>
+        <SidebarMenu>
+            <SidebarMenuItem>
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <SidebarMenuButton
+                            size="lg"
+                            aria-label={`Account menu for ${data.user.name}`}
+                            className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                        >
+                            <UserAvatar name={data.user.name} image={data.user.image} className="size-8" />
+                            <div className="grid flex-1 text-left text-sm leading-tight">
+                                <span className="truncate font-medium text-foreground">{data.user.name}</span>
+                                <span className="truncate text-xs text-muted-foreground">{data.user.email}</span>
+                            </div>
+                            <ChevronsUpDownIcon className="ml-auto size-4 text-muted-foreground" />
+                        </SidebarMenuButton>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent
+                        align="end"
+                        side={isMobile ? "top" : "right"}
+                        sideOffset={8}
+                        className="w-(--radix-dropdown-menu-trigger-width) min-w-64 rounded-xl"
+                    >
+                        <DropdownMenuLabel className="p-0 font-normal">
+                            <div className="flex items-center gap-3 px-2 py-2">
+                                <UserAvatar name={data.user.name} image={data.user.image} className="size-9" />
+                                <div className="grid min-w-0 flex-1 leading-tight">
+                                    <span className="truncate text-sm font-medium">{data.user.name}</span>
+                                    <span className="truncate text-xs text-muted-foreground">{data.user.email}</span>
+                                </div>
+                            </div>
+                        </DropdownMenuLabel>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuGroup>
+                            <DropdownMenuItem asChild className="cursor-pointer">
+                                <Link href="/upgrade">
+                                    <SparklesIcon />
+                                    Plans
+                                </Link>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem className="cursor-pointer" onClick={()=>authClient.customer.portal()}>
+                                <CreditCardIcon />
+                                Billing
+                            </DropdownMenuItem>
+                        </DropdownMenuGroup>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem onClick={onLogout} className="cursor-pointer">
+                            <LogOutIcon />
+                            Log out
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </SidebarMenuItem>
+        </SidebarMenu>
     )
 }

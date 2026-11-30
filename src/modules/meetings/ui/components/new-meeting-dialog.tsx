@@ -12,7 +12,7 @@ export const NewMeetingDialog = ({
 }:NewAgentDialogProps) => {
     const router = useRouter();
     return (
-        <ResponsiveDialog title="New Meeting" description="Create a new meeting" open={open} onOpenChange={onOpenChange}>
+        <ResponsiveDialog title="New meeting" description="Name the meeting and pick the agent that joins the call." open={open} onOpenChange={onOpenChange}>
             <MeetingForm
                 onSuccess={(id) => {
                     onOpenChange(false);
