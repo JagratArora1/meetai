@@ -1,48 +1,15 @@
-import { CircleCheckIcon } from "lucide-react";
+import { CheckIcon } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 
-const pricingCardVariants = cva("rounded-lg p-4 py-6 w-full",{
+const pricingCardVariants = cva("relative flex h-full flex-col rounded-2xl border bg-card p-6 text-card-foreground sm:p-7",{
     variants:{
         variant:{
-            default:"bg-white text-black",
-            highlighted:"bg-linear-to-br from-[#093C23] to-[#051B16] text-white"
-        }
-    },
-    defaultVariants:{
-        variant:"default",
-    },
-});
-
-const pricingCardIconVariants = cva("size-5",{
-    variants:{
-        variant:{
-            default:"fill-primary text-white",
-            highlighted:"fill-white text-black"
-        }
-    },
-    defaultVariants:{
-        variant:"default",
-    },
-});
-
-const pricingCardSecondaryTextVariants = cva("text-neutral-700",{
-    variants:{
-        variant:{
-            default:"text-neutral-700",
-            highlighted:"text-neutral-300"
-        }
-    },
-});
-
-const pricingCardBadgeVariants = cva("text-black text-xs font-normal p-1",{
-    variants:{
-        variant:{
-            default:"bg-primary/20",
-            highlighted:"bg-[#F5B797]"
+            default:"shadow-xs",
+            highlighted:"border-primary/40 shadow-lg ring-1 ring-primary/20",
         }
     },
     defaultVariants:{
@@ -60,6 +27,7 @@ interface Props extends VariantProps<typeof pricingCardVariants>{
     className?:string;
     buttonText:string;
     onClick:() => void;
+    isCurrent?:boolean;
 }
 
 export const PricingCard = ({
@@ -73,55 +41,62 @@ export const PricingCard = ({
     className,
     buttonText,
     onClick,
+    isCurrent = false,
 }:Props) => {
+    const isHighlighted = variant === "highlighted";
     return(
-        <div className={cn(pricingCardVariants({variant}),className,"border")}>
-            <div className="flex items-end gap-x-4 justify-between">
-                <div className="flex flex-col gap-y-2">
-                    <div className="flex items-center gap-x-2">
-                        <h6 className="font-medium text-xl">{title}</h6>
-                        {badge ? (
-                            <Badge className={cn(pricingCardBadgeVariants({variant}))}>
-                                {badge}
-                            </Badge>
-                        ):null}
-                    </div>
-                    <p className={cn("text-xs",pricingCardSecondaryTextVariants({variant}))}>
-                        {description}
-                    </p>
-                </div>
-                <div className="flex items-end shrink-0 gap-x-0.5">
-                    <h4 className="text-3xl font-medium">
-                        {Intl.NumberFormat("en-US",{
-                            style:"currency",
-                            currency:"USD",
-                            minimumFractionDigits:0,
-                        }).format(price)}
-                    </h4>
-                    <span className={cn(pricingCardSecondaryTextVariants({variant}))}>
-                        {priceSuffix}
-                    </span>
-                </div>
+        <div className={cn(pricingCardVariants({variant}),className)}>
+            {isHighlighted ? (
+                <div
+                    aria-hidden
+                    className="pointer-events-none absolute inset-x-0 top-0 h-24 rounded-t-2xl bg-gradient-to-b from-primary/10 to-transparent"
+                />
+            ) : null}
+            <div className="relative flex flex-wrap items-center gap-2">
+                <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
+                {isCurrent ? (
+                    <Badge variant="outline" className="rounded-full border-primary/30 bg-primary/10 text-primary">
+                        Current plan
+                    </Badge>
+                ) : null}
+                {badge ? (
+                    <Badge className="rounded-full">
+                        {badge}
+                    </Badge>
+                ) : null}
             </div>
-            <div className="py-6">
-                <Separator className="opacity-10 text-[#5D6B68]"/>
+            {description ? (
+                <p className="relative mt-2 text-sm text-muted-foreground">
+                    {description}
+                </p>
+            ) : null}
+            <div className="relative mt-6 flex items-baseline gap-1">
+                <span className="text-4xl font-semibold tracking-tight tabular-nums">
+                    {Intl.NumberFormat("en-US",{
+                        style:"currency",
+                        currency:"USD",
+                        minimumFractionDigits:0,
+                    }).format(price)}
+                </span>
+                <span className="text-sm text-muted-foreground">
+                    {priceSuffix}
+                </span>
             </div>
-            <Button className="w-full" size="lg" variant={variant === "highlighted" ? "default" : "outline"} onClick={onClick}>
+            <Button className="relative mt-6 w-full" size="lg" variant={isHighlighted ? "default" : "outline"} onClick={onClick}>
                 {buttonText}
             </Button>
-            <div className="flex flex-col gap-y-2 mt-6">
-                <p className="font-medium uppercase">Features</p>
-                <ul
-                    className={cn("flex flex-col gap-y-2.5",pricingCardSecondaryTextVariants({variant}))}
-                >
-                    {features?.map((feature,index) => (
-                        <li key={index} className="flex items-center gap-x-2.5">
-                            <CircleCheckIcon className={cn(pricingCardIconVariants({variant}))}/>
-                            {feature}
-                        </li>
-                    ))}
-                </ul>
-            </div>
+            <Separator className="my-6" />
+            <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Features</p>
+            <ul className="mt-4 flex flex-col gap-3 text-sm">
+                {features?.map((feature,index) => (
+                    <li key={index} className="flex items-start gap-3">
+                        <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
+                            <CheckIcon aria-hidden className="size-3" />
+                        </span>
+                        <span className="text-foreground/90">{feature}</span>
+                    </li>
+                ))}
+            </ul>
         </div>
     )
 }
