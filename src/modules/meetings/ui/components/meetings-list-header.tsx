@@ -1,14 +1,14 @@
 "use client";
 import { Button } from "@/components/ui/button";
-import { PlusIcon, XCircleIcon } from "lucide-react";
+import { PlusIcon, XIcon } from "lucide-react";
 import { NewMeetingDialog } from "./new-meeting-dialog";
 import { useState } from "react";
 import { MeetingsSearchFilter } from "./meetings-search-filter";
 import { StatusFilter } from "./status-filter";
 import { AgentIdFilter } from "./agent-id-filter";
 import { useMeetingsFilters } from "../../hooks/use-meetings-filters";
-import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { DEFAULT_PAGE } from "@/constants";
+import { PageHeader } from "@/components/page-header";
 
 export const MeetingsListHeader = () => {
   const [filters,setFilters] = useMeetingsFilters();
@@ -25,28 +25,30 @@ export const MeetingsListHeader = () => {
     return (
     <>
       <NewMeetingDialog open={isDialogOpen} onOpenChange={setIsDialogOpen} />
-      <div className="py-4 px-4md:px-8 flex flex-col gap-y-4">
-        <div className="flex items-center justify-between">
-          <h5 className="font-medium text-xl pl-4">My Meetings</h5>
-          <Button onClick={() => setIsDialogOpen(true)}>
-            <PlusIcon />
-            New Meeting
-          </Button>
-        </div>
-        <ScrollArea>
-          <div className="flex items-center gap-x-2 p-1">
-              <MeetingsSearchFilter />
-              <StatusFilter />
-              <AgentIdFilter />
-              {isAnyFilterModified && (
-                <Button variant="outline" onClick={onClearFilters}>
-                  <XCircleIcon className="text-red-600"/>
-                  Clear
-                </Button>
-              )}
+      <div className="flex flex-col gap-5">
+        <PageHeader
+          title="Meetings"
+          description="Every call with your agents, with its summary, transcript and recording once it ends."
+          actions={
+            <Button onClick={() => setIsDialogOpen(true)}>
+              <PlusIcon />
+              New meeting
+            </Button>
+          }
+        />
+        <div className="flex flex-wrap items-center gap-2">
+          <MeetingsSearchFilter />
+          <div className="flex w-full gap-2 sm:w-auto">
+            <StatusFilter />
+            <AgentIdFilter />
           </div>
-          <ScrollBar orientation="horizontal"/>
-        </ScrollArea>
+          {isAnyFilterModified && (
+            <Button variant="ghost" size="sm" onClick={onClearFilters} className="text-muted-foreground">
+              <XIcon />
+              Clear filters
+            </Button>
+          )}
+        </div>
       </div>
     </>
   );

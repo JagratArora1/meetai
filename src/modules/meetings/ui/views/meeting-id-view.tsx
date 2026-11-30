@@ -1,7 +1,7 @@
 "use client";
 
 import { ErrorState } from "@/components/error-state";
-import { LoadingState } from "@/components/loading-state";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useTRPC } from "@/trpc/client";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { MeetingIdViewHeader } from "../components/meeting-id-view-header";
@@ -25,8 +25,9 @@ export const MeetingIdView = ({meetingId}:Props) => {
     const queryClient = useQueryClient();
     const [updateMeetingDialogOpen,setUpdateMeetingDialogOpen] = useState(false);
     const [RemoveConfirmation,confirmRemove] = useConfirm(
-        "Are you sure?",
-        "The following action will remove this meeting"
+        "Delete this meeting?",
+        "The meeting and its summary are removed. This can't be undone.",
+        { confirmLabel: "Delete meeting", destructive: true },
     )
     const {data} = useSuspenseQuery(
         trpc.meetings.getOne.queryOptions({id:meetingId})
@@ -60,37 +61,41 @@ export const MeetingIdView = ({meetingId}:Props) => {
                 onOpenChange={setUpdateMeetingDialogOpen}
                 initialValues={data}
             />
-            <div className="flex-1 py-4 px-4 md:px-8 flex flex-col gap-y-4">
-                <MeetingIdViewHeader
-                    meetingId={meetingId}
-                    meetingName={data.name}
-                    onEdit={() => setUpdateMeetingDialogOpen(true)}
-                    onRemove={handleRemoveMeeting}
-                />
-                {isCancelled && <CancelledState />}
-                {isProcessing && <ProcessingState />}
-                {isCompleted && <CompletedState data={data}/>}
-                {isActive && <ActiveState meetingId={meetingId} />}
-                {isUpcoming && (<UpcomingState meetingId={meetingId}/>)}
-            </div>
+            <MeetingIdViewHeader
+                meeting={data}
+                onEdit={() => setUpdateMeetingDialogOpen(true)}
+                onRemove={handleRemoveMeeting}
+            />
+            {isCancelled && <CancelledState />}
+            {isProcessing && <ProcessingState />}
+            {isCompleted && <CompletedState data={data}/>}
+            {isActive && <ActiveState meetingId={meetingId} />}
+            {isUpcoming && (<UpcomingState meetingId={meetingId}/>)}
         </>
     )
 }
 
 export const MeetingIdViewLoading = () => {
     return (
-        <LoadingState
-            title="Loading Meeting"
-            description="This may take a few seconds"
-        />
+        <div role="status" aria-live="polite" className="flex flex-col gap-6">
+            <Skeleton className="h-4 w-44" />
+            <div className="flex flex-col gap-2">
+                <Skeleton className="h-8 w-64" />
+                <Skeleton className="h-4 w-80 max-w-full" />
+            </div>
+            <Skeleton className="h-10 w-full max-w-md" />
+            <Skeleton className="h-72 rounded-xl" />
+            <span className="sr-only">Loading meeting…</span>
+        </div>
     )
 }
 
 export const MeetingIdViewError = () => {
     return (
         <ErrorState
-            title="Error Loading Meeting"
-            description="Please try again later"
+            title="Couldn't load this meeting"
+            description="It may have been deleted, or something went wrong. Please try again."
+            onRetry={() => window.location.reload()}
         />
     )
 }

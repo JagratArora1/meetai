@@ -12,10 +12,12 @@ export const ChatProvider = ({meetingId,meetingName}:Props) => {
     const {data,isPending} = authClient.useSession();
     if(isPending || !data?.user){
         return(
-            <LoadingState
-                title="Loading"
-                description="Please wait while we load the chat"
-            />
+            <div className="rounded-xl border bg-card shadow-xs">
+                <LoadingState
+                    title="Loading"
+                    description="Please wait while we load the chat"
+                />
+            </div>
         )
     }
     return (

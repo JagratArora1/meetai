@@ -13,7 +13,7 @@ export const UpdateMeetingDialog = ({
     initialValues,
 }:UpdateAgentDialogProps) => {
     return (
-        <ResponsiveDialog title="Edit Meeting" description="Edit the meeting details" open={open} onOpenChange={onOpenChange}>
+        <ResponsiveDialog title="Edit meeting" description="Change the meeting's name or agent." open={open} onOpenChange={onOpenChange}>
             <MeetingForm
                 onSuccess={() => onOpenChange(false)}
                 onCancel={() => onOpenChange(false)}

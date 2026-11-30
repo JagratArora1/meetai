@@ -14,8 +14,6 @@ interface Props {
     iconSpin?: boolean;
     className?: string;
     children?: ReactNode;
-    /** @deprecated Illustrations were replaced by icons; ignored. */
-    image?: string;
 }
 
 export const EmptyState = ({

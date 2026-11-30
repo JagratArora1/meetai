@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import z from "zod";
 import { meetingsInsertSchema } from "../../schemas";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Loader2Icon, PlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Form,FormField,FormItem,FormControl,FormLabel,FormMessage, FormDescription } from "@/components/ui/form";
@@ -95,14 +96,14 @@ export const MeetingForm = ({
         <>
             <NewAgentDialog open={openNewAgentDialog} onOpenChange={setOpenNewAgentDialog} />
             <Form {...form}>
-                <form className="space-y-4" onSubmit={form.handleSubmit(onSubmit)}>
+                <form className="flex flex-col gap-5" onSubmit={form.handleSubmit(onSubmit)}>
                     <FormField name="name" control={form.control} render={({field}) => (
                         <FormItem>
                             <FormLabel>
                                 Name
                             </FormLabel>
                             <FormControl>
-                                <Input {...field} placeholder="ex: Math Consultations"/>
+                                <Input {...field} placeholder="e.g. Math consultation" autoComplete="off" />
                             </FormControl>
                             <FormMessage />
                         </FormItem>
@@ -118,9 +119,9 @@ export const MeetingForm = ({
                                         id:agent.id,
                                         value:agent.id,
                                         children: (
-                                            <div className="flex items-center gap-x-2">
-                                                <GeneratedAvatar seed={agent.name} variant="botttsNeutral" classname="border size-6" />
-                                                <span>{agent.name}</span>
+                                            <div className="flex min-w-0 items-center gap-x-2">
+                                                <GeneratedAvatar seed={agent.name} variant="botttsNeutral" classname="size-6 shrink-0 rounded-md border" />
+                                                <span className="truncate">{agent.name}</span>
                                             </div>
                                         )
                                     }))}
@@ -128,25 +129,32 @@ export const MeetingForm = ({
                                     onSearch={setAgentSearch}
                                     value={field.value}
                                     placeholder="Select an agent"
+                                    className="w-full"
                                 />
                             </FormControl>
-                            <FormDescription>
-                                Not found what you&apos;re looking for?{""}
-                                <button type="button" className="text-primary hover:underline" onClick={() => setOpenNewAgentDialog(true)}>
-                                    Create new agent
+                            <FormDescription className="flex flex-wrap items-center gap-x-1">
+                                Can&apos;t find the agent you need?
+                                <button
+                                    type="button"
+                                    className="inline-flex items-center gap-1 rounded-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                                    onClick={() => setOpenNewAgentDialog(true)}
+                                >
+                                    <PlusIcon className="size-3.5" />
+                                    Create a new agent
                                 </button>
                             </FormDescription>
                             <FormMessage />
                         </FormItem>
                     )}/>
-                    <div className="flex justify-between gap-x-2">
+                    <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
                         {onCancel && (
-                            <Button variant="ghost" disabled={isPending} type="button" onClick={() => onCancel()}>
+                            <Button variant="outline" disabled={isPending} type="button" onClick={() => onCancel()}>
                                 Cancel
                             </Button>
                         )}
-                        <Button disabled={isPending} type="submit" >
-                            {isEdit ? "Update" : "Create"}
+                        <Button disabled={isPending} type="submit">
+                            {isPending && <Loader2Icon className="animate-spin" />}
+                            {isEdit ? "Save changes" : "Create meeting"}
                         </Button>
                     </div>
                 </form>

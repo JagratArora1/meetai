@@ -1,142 +1,119 @@
 import { ScrollArea,ScrollBar } from "@/components/ui/scroll-area";
 import { Tabs,TabsContent,TabsList,TabsTrigger } from "@/components/ui/tabs";
 import { MeetingGetOne } from "../../types";
-import { BookOpenTextIcon,SparklesIcon,FileTextIcon,FileVideoIcon,ClockFadingIcon } from "lucide-react";
-import Markdown from "react-markdown";
+import { BookOpenTextIcon,SparklesIcon,FileTextIcon,FileVideoIcon,ClockFadingIcon, CalendarIcon } from "lucide-react";
 import Link from "next/link";
 import { GeneratedAvatar } from "@/components/generated-avatar";
+import { EmptyState } from "@/components/empty-state";
 import { format } from "date-fns";
-import { Badge } from "@/components/ui/badge";
 import { formatDuration } from "@/lib/utils";
 import { Transcript } from "./transcript";
 import { ChatProvider } from "./chat-provider";
+import { SummaryMarkdown } from "./summary-markdown";
 
 interface Props{
     data:MeetingGetOne;
 }
 
+const tabs = [
+    { value: "summary", label: "Summary", icon: BookOpenTextIcon },
+    { value: "transcript", label: "Transcript", icon: FileTextIcon },
+    { value: "recording", label: "Recording", icon: FileVideoIcon },
+    { value: "chat", label: "Ask AI", icon: SparklesIcon },
+] as const;
+
 export const CompletedState = ({data}:Props) => {
     return(
-        <div className="flex flex-col gap-y-4">
-            <Tabs defaultValue="summary">
-                <div className="bg-white rounded-lg border px-3">
-                    <ScrollArea>
-                        <TabsList className="p-0 bg-background justify-start rounded-none h-13">
-                            <TabsTrigger
-                                value="summary" 
-                                className="text-muted-foreground rounded-none bg-background data-[state=active]:shadow-none border-b-2 border-transparent data-[state=active]:border-b-primary data-[state=active]:text-accent-foreground h-full hover:text-accent-foreground"
-                            >
-                                <BookOpenTextIcon />
-                                Summary
-                            </TabsTrigger>
-                            <TabsTrigger
-                                value="transcript" 
-                                className="text-muted-foreground rounded-none bg-background data-[state=active]:shadow-none border-b-2 border-transparent data-[state=active]:border-b-primary data-[state=active]:text-accent-foreground h-full hover:text-accent-foreground"
-                            >
-                                <FileTextIcon />
-                                Transcript
-                            </TabsTrigger>
-                            <TabsTrigger
-                                value="recording" 
-                                className="text-muted-foreground rounded-none bg-background data-[state=active]:shadow-none border-b-2 border-transparent data-[state=active]:border-b-primary data-[state=active]:text-accent-foreground h-full hover:text-accent-foreground"
-                            >
-                                <FileVideoIcon />
-                                Recording
-                            </TabsTrigger>
-                            <TabsTrigger
-                                value="chat" 
-                                className="text-muted-foreground rounded-none bg-background data-[state=active]:shadow-none border-b-2 border-transparent data-[state=active]:border-b-primary data-[state=active]:text-accent-foreground h-full hover:text-accent-foreground"
-                            >
-                                <SparklesIcon />
-                                Ask AI
-                            </TabsTrigger>
-                        </TabsList>
-                        <ScrollBar orientation="horizontal" />
-                    </ScrollArea>
-                </div>
-                <TabsContent value="chat">
-                    <ChatProvider meetingId={data.id} meetingName={data.name} />
-                </TabsContent>
-                <TabsContent value="transcript">
-                    <Transcript meetingId={data.id} />
-                </TabsContent>
-                <TabsContent value="recording">
-                    <div className="bg-white rounded-lg border px-4 py-5">
-                        <video
-                            src={data.recordingUrl!}
-                            className="w-full rounded-lg"
-                            controls
-                        />
-                    </div>
-                </TabsContent>
-                <TabsContent value="summary">
-                    <div className="bg-white rounded-lg border">
-                        <div className="px-4 py-5 gap-y-5 flex flex-col col-span-5">
-                            <h2 className="text-2xl font-medium capitalize">{data.name}</h2>
-                            <div className="flex gap-x-2 items-center">
-                                <Link href={`/agents/${data.agent.id}`} className="flex items-center gap-x-2 underline underline-offset-4 capitalize hover:text-red-700">
-                                    <GeneratedAvatar
-                                        variant="botttsNeutral"
-                                        seed={data.agent.name}
-                                        classname="size-5"
-                                    />
-                                    {data.agent.name}
-                                </Link>{" "}
-                                <p>{data.startedAt ? format(data.startedAt,"PPP"): ""}</p>
+        <Tabs defaultValue="summary" className="gap-6">
+            <ScrollArea className="w-full">
+                <TabsList variant="underline">
+                    {tabs.map((tab) => (
+                        <TabsTrigger key={tab.value} value={tab.value} variant="underline">
+                            <tab.icon />
+                            {tab.label}
+                        </TabsTrigger>
+                    ))}
+                </TabsList>
+                <ScrollBar orientation="horizontal" />
+            </ScrollArea>
+            <TabsContent value="summary">
+                <section className="rounded-xl border bg-card shadow-xs">
+                    <div className="flex flex-col gap-3 border-b px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+                        <div className="flex items-center gap-2">
+                            <div className="flex size-7 items-center justify-center rounded-md bg-primary/10 text-primary">
+                                <SparklesIcon aria-hidden className="size-4" />
                             </div>
-                            <div className="flex gap-x-2 items-center ">
-                                <SparklesIcon className="size-4"/>
-                                <p>General Summary</p>
-                            </div>
-                            <Badge variant="outline" className="flex items-center gap-x-2 [&>svg]:size-4">
-                                <ClockFadingIcon className="text-blue-700" />
-                                {data.duration ? formatDuration(data.duration) : "No duration"}
-                            </Badge>
                             <div>
-                                <Markdown
-                                    components={{
-                                        h1:(props) => (
-                                            <h1 className="text-2xl font-medium mb-6"{...props} />
-                                        ),
-                                        h2:(props) => (
-                                            <h2 className="text-xl font-medium mb-6"{...props} />
-                                        ),
-                                        h3:(props) => (
-                                            <h3 className="text-lg font-medium mb-6"{...props} />
-                                        ),
-                                        h4:(props) => (
-                                            <h4 className="text-base font-medium mb-6"{...props} />
-                                        ),
-                                        p:(props) => (
-                                            <p className="mb-6 leading-relaxed"{...props} />
-                                        ),
-                                        ul:(props) => (
-                                            <ul className="list-disc list-inside mb-6"{...props} />
-                                        ),
-                                        ol:(props) => (
-                                            <ol className="list-decimal list-inside mb-6"{...props} />
-                                        ),
-                                        li:(props) => (
-                                            <li className="mb-1"{...props} />
-                                        ),
-                                        strong:(props) => (
-                                            <strong className="font-semibold"{...props} />
-                                        ),
-                                        code:(props) => (
-                                            <code className="bg-gray-100 px-1 py-0.5 rounded"{...props} />
-                                        ),
-                                        blockquote:(props) => (
-                                            <blockquote className="border-l-4 pl-4 italic my-14"{...props} />
-                                        ),
-                                    }}
-                                >
-                                    {data.summary}
-                                </Markdown>
+                                <h2 className="text-sm font-semibold text-foreground">General summary</h2>
+                                <p className="text-xs text-muted-foreground">Written by AI from the meeting transcript</p>
                             </div>
                         </div>
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                            <Link
+                                href={`/agents/${data.agent.id}`}
+                                className="inline-flex items-center gap-1.5 rounded-sm text-foreground underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                            >
+                                <GeneratedAvatar
+                                    variant="botttsNeutral"
+                                    seed={data.agent.name}
+                                    classname="size-5 rounded-md"
+                                />
+                                {data.agent.name}
+                            </Link>
+                            {data.startedAt ? (
+                                <span className="inline-flex items-center gap-1.5">
+                                    <CalendarIcon aria-hidden className="size-4" />
+                                    {format(new Date(data.startedAt),"PPP")}
+                                </span>
+                            ) : null}
+                            <span className="inline-flex items-center gap-1.5 tabular-nums">
+                                <ClockFadingIcon aria-hidden className="size-4" />
+                                {data.duration ? formatDuration(data.duration) : "No duration"}
+                            </span>
+                        </div>
                     </div>
-                </TabsContent>
-            </Tabs>
-        </div>
+                    <div className="px-5 py-6 sm:px-8 sm:py-8">
+                        <div className="max-w-3xl">
+                            {data.summary ? (
+                                <SummaryMarkdown>{data.summary}</SummaryMarkdown>
+                            ) : (
+                                <p className="text-sm text-muted-foreground">No summary was saved for this meeting.</p>
+                            )}
+                        </div>
+                    </div>
+                </section>
+            </TabsContent>
+            <TabsContent value="transcript">
+                <Transcript meetingId={data.id} />
+            </TabsContent>
+            <TabsContent value="recording">
+                {data.recordingUrl ? (
+                    <section className="overflow-hidden rounded-xl border bg-card shadow-xs">
+                        <div className="border-b px-5 py-4">
+                            <h2 className="text-sm font-semibold text-foreground">Recording</h2>
+                            <p className="mt-0.5 text-xs text-muted-foreground">The full video of the call.</p>
+                        </div>
+                        <div className="p-3 sm:p-4">
+                            <video
+                                src={data.recordingUrl}
+                                className="aspect-video w-full rounded-lg bg-black"
+                                controls
+                                preload="metadata"
+                            />
+                        </div>
+                    </section>
+                ) : (
+                    <EmptyState
+                        variant="card"
+                        icon={FileVideoIcon}
+                        title="No recording available"
+                        description="The recording for this meeting isn't available."
+                    />
+                )}
+            </TabsContent>
+            <TabsContent value="chat">
+                <ChatProvider meetingId={data.id} meetingName={data.name} />
+            </TabsContent>
+        </Tabs>
     )
 }
