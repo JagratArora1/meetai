@@ -10,7 +10,7 @@ export const NewAgentDialog = ({
     onOpenChange,
 }:NewAgentDialogProps) => {
     return (
-        <ResponsiveDialog title="New Agent" description="Create a new agent" open={open} onOpenChange={onOpenChange}>
+        <ResponsiveDialog title="New agent" description="Give your agent a name and tell it how to behave in your meetings." open={open} onOpenChange={onOpenChange}>
             <AgentForm 
                 onSuccess={()=>onOpenChange(false)}
                 onCancel={()=>onOpenChange(false)}

@@ -1,12 +1,13 @@
 "use client";
+import Link from "next/link";
+import { format } from "date-fns";
+import { ArrowRightIcon } from "lucide-react";
 import { ErrorState } from "@/components/error-state";
-import { LoadingState } from "@/components/loading-state";
 import { useTRPC } from "@/trpc/client";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { AgentIdViewHeader } from "../components/agent-id-view-header";
-import { GeneratedAvatar } from "@/components/generated-avatar";
-import { Badge } from "@/components/ui/badge";
-import { VideoIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useConfirm } from "@/hooks/use-confirm";
@@ -39,8 +40,9 @@ export const AgentIdView = ({agentId}:Props) => {
         }),
     );
     const[RemoveConfirmation,confirmRemove] = useConfirm(
-        "Are you sure?",
-        `The following action will remove ${data.meetingCount} associated meetings`,
+        "Delete this agent?",
+        `This also removes its ${data.meetingCount} associated ${data.meetingCount === 1 ? "meeting" : "meetings"}. This can't be undone.`,
+        { confirmLabel: "Delete agent", destructive: true },
     );
 
     const handleRemoveAgent = async () => {
@@ -51,49 +53,92 @@ export const AgentIdView = ({agentId}:Props) => {
     return(
         <>
             <RemoveConfirmation />
-            <UpdateAgentDialog 
+            <UpdateAgentDialog
                 open={updateAgentDialogOpen}
                 onOpenChange={setUpdateAgentDialogOpen}
                 initialValues={data}
             />
-            <div className="flex-1 py-4 px-4 md:px-8 flex flex-col gap-y-4">
-                <AgentIdViewHeader
-                    agentId={agentId}
-                    agentName={data.name}
-                    onEdit={()=> setUpdateAgentDialogOpen(true)}
-                    onRemove={handleRemoveAgent}
-                />
-                <div className="bg-white rounded-b-lg border">
-                    <div className="px-4 py-4 gap-y-5 flex flex-col col-span-5">
-                        <div className="flex items-center gap-x-3">
-                            <GeneratedAvatar variant="botttsNeutral" seed={data.name} classname="size-10" />
-                            <h2 className="text-2xl font-medium">{data.name}</h2>
-                        </div>
-                        <Badge variant="outline" className="flex items-center gap-x-2 [&>svg]:size-4">
-                            <VideoIcon className="text-blue-700" />
-                            {data.meetingCount} {data.meetingCount === 1 ? "meeting" : "meetings"}
-                        </Badge>
-                        <div className="flex flex-col gap-y-4">
-                            <p className="text-lg font-medium">Instructions</p>
-                            <p className="text-neutral-800">{data.instructions}</p>
-                        </div>
+            <AgentIdViewHeader
+                agentId={agentId}
+                agentName={data.name}
+                meetingCount={data.meetingCount}
+                createdAt={data.createdAt}
+                onEdit={()=> setUpdateAgentDialogOpen(true)}
+                onRemove={handleRemoveAgent}
+            />
+            <div className="grid gap-6 lg:grid-cols-3">
+                <section className="rounded-xl border bg-card shadow-xs lg:col-span-2">
+                    <div className="border-b px-5 py-4">
+                        <h2 className="text-sm font-semibold text-foreground">Instructions</h2>
+                        <p className="mt-0.5 text-xs text-muted-foreground">
+                            What the agent is told to do in your meetings.
+                        </p>
                     </div>
-                </div>
+                    <p className="px-5 py-5 text-[15px] leading-7 whitespace-pre-wrap break-words text-foreground/90">
+                        {data.instructions}
+                    </p>
+                </section>
+                <section className="h-fit rounded-xl border bg-card shadow-xs">
+                    <div className="border-b px-5 py-4">
+                        <h2 className="text-sm font-semibold text-foreground">Details</h2>
+                    </div>
+                    <dl className="divide-y text-sm">
+                        <div className="flex items-center justify-between gap-4 px-5 py-3">
+                            <dt className="text-muted-foreground">Meetings</dt>
+                            <dd className="font-medium text-foreground tabular-nums">{data.meetingCount}</dd>
+                        </div>
+                        <div className="flex items-center justify-between gap-4 px-5 py-3">
+                            <dt className="text-muted-foreground">Created</dt>
+                            <dd className="font-medium text-foreground">
+                                {format(new Date(data.createdAt), "MMM d, yyyy")}
+                            </dd>
+                        </div>
+                        <div className="flex items-center justify-between gap-4 px-5 py-3">
+                            <dt className="text-muted-foreground">Last updated</dt>
+                            <dd className="font-medium text-foreground">
+                                {format(new Date(data.updatedAt), "MMM d, yyyy")}
+                            </dd>
+                        </div>
+                    </dl>
+                    <div className="border-t p-3">
+                        <Button variant="ghost" className="w-full justify-between" asChild>
+                            <Link href={`/meetings?agentId=${agentId}`}>
+                                View this agent&apos;s meetings
+                                <ArrowRightIcon />
+                            </Link>
+                        </Button>
+                    </div>
+                </section>
             </div>
         </>
     )
 }
 export const AgentsIdViewLoading = () => {
     return (
-        <LoadingState title="Loading Agent" description="This may take a few seconds" />
+        <div role="status" aria-live="polite" className="flex flex-col gap-6">
+            <Skeleton className="h-4 w-40" />
+            <div className="flex items-center gap-4">
+                <Skeleton className="size-14 rounded-xl" />
+                <div className="flex flex-col gap-2">
+                    <Skeleton className="h-7 w-48" />
+                    <Skeleton className="h-4 w-64" />
+                </div>
+            </div>
+            <div className="grid gap-6 lg:grid-cols-3">
+                <Skeleton className="h-56 rounded-xl lg:col-span-2" />
+                <Skeleton className="h-56 rounded-xl" />
+            </div>
+            <span className="sr-only">Loading agent…</span>
+        </div>
     )
 }
 
 export const AgentsIdViewError = () => {
     return (
         <ErrorState
-            title="Error loading agent"
-            description="There was an error while trying to load the agents. Please try again later."
+            title="Couldn't load this agent"
+            description="It may have been deleted, or something went wrong. Please try again."
+            onRetry={() => window.location.reload()}
         />
     )
 }

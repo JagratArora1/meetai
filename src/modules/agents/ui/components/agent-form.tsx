@@ -3,13 +3,15 @@ import { AgentGetOne } from "../../types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import z from "zod";
-import { agentsInsertSchema } from "../../schemas";
+import { AGENT_INSTRUCTIONS_MAX_LENGTH, agentsInsertSchema } from "../../schemas";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Loader2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { GeneratedAvatar } from "@/components/generated-avatar";
-import { Form,FormField,FormItem,FormControl,FormLabel,FormMessage } from "@/components/ui/form";
+import { Form,FormField,FormItem,FormControl,FormDescription,FormLabel,FormMessage } from "@/components/ui/form";
+import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 
@@ -81,17 +83,25 @@ export const AgentForm = ({
             createAgent.mutate(values);
         }
     };
+    const name = form.watch("name");
+    const instructionsLength = form.watch("instructions").length;
     return(
         <Form {...form}>
-            <form className="space-y-4" onSubmit={form.handleSubmit(onSubmit)}>
-                <GeneratedAvatar seed={form.watch("name")} variant="botttsNeutral" classname="border size-16" />
+            <form className="flex flex-col gap-5" onSubmit={form.handleSubmit(onSubmit)}>
+                <div className="flex items-center gap-4 rounded-xl border bg-muted/40 p-3">
+                    <GeneratedAvatar seed={name} variant="botttsNeutral" classname="size-14 rounded-xl border bg-background" />
+                    <div className="min-w-0 text-sm">
+                        <p className="truncate font-medium text-foreground">{name || "Your new agent"}</p>
+                        <p className="text-muted-foreground">The avatar is generated from the name.</p>
+                    </div>
+                </div>
                 <FormField name="name" control={form.control} render={({field}) => (
                     <FormItem>
                         <FormLabel>
                             Name
                         </FormLabel>
                         <FormControl>
-                            <Input {...field} placeholder="ex: Math Tutor"/>
+                            <Input {...field} placeholder="e.g. Math Tutor" autoComplete="off" />
                         </FormControl>
                         <FormMessage />
                     </FormItem>
@@ -102,19 +112,38 @@ export const AgentForm = ({
                             Instructions
                         </FormLabel>
                         <FormControl>
-                            <Textarea {...field} placeholder="You are a helpful math assistant that can answer questions and help with assignments."/>
+                            <Textarea
+                                {...field}
+                                rows={5}
+                                className="max-h-64 min-h-28 resize-y"
+                                placeholder="You are a helpful math assistant that can answer questions and help with assignments."
+                            />
                         </FormControl>
+                        <div className="flex items-start justify-between gap-4">
+                            <FormDescription>
+                                Describe the agent&apos;s role, tone and what it should focus on.
+                            </FormDescription>
+                            <span
+                                className={cn(
+                                    "shrink-0 text-xs text-muted-foreground tabular-nums",
+                                    instructionsLength > AGENT_INSTRUCTIONS_MAX_LENGTH && "text-destructive",
+                                )}
+                            >
+                                {instructionsLength}/{AGENT_INSTRUCTIONS_MAX_LENGTH}
+                            </span>
+                        </div>
                         <FormMessage />
                     </FormItem>
                 )}/>
-                <div className="flex justify-between gap-x-2">
+                <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
                     {onCancel && (
-                        <Button variant="ghost" disabled={isPending} type="button" onClick={() => onCancel()}>
+                        <Button variant="outline" disabled={isPending} type="button" onClick={() => onCancel()}>
                             Cancel
                         </Button>
                     )}
-                    <Button disabled={isPending} type="submit" >
-                        {isEdit ? "Update" : "Create"}
+                    <Button disabled={isPending} type="submit">
+                        {isPending && <Loader2Icon className="animate-spin" />}
+                        {isEdit ? "Save changes" : "Create agent"}
                     </Button>
                 </div>
             </form>
