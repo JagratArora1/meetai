@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { getQueryClient, trpc } from "@/trpc/server";
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import { CallView } from "@/modules/call/ui/views/call-view";
+
+export const metadata: Metadata = { title: "Call" };
 
 interface Props{
     params:Promise<{

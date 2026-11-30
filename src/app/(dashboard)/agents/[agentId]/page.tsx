@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
@@ -6,6 +7,8 @@ import { getQueryClient, trpc } from "@/trpc/server";
 import { HydrationBoundary,dehydrate } from "@tanstack/react-query";
 import { Suspense } from "react";
 import { ErrorBoundary } from "react-error-boundary";
+
+export const metadata: Metadata = { title: "Agent" };
 
 interface Props{
     params:Promise<{agentId:string}>

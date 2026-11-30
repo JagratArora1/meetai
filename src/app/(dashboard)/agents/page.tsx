@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { auth } from "@/lib/auth";
 import { loadSearchParams } from "@/modules/agents/params";
 import { AgentsListHeader } from "@/modules/agents/ui/components/agents-list-header";
@@ -9,6 +10,8 @@ import { redirect } from "next/navigation";
 import type { SearchParams } from "nuqs";
 import { Suspense } from "react";
 import {ErrorBoundary} from "react-error-boundary";
+
+export const metadata: Metadata = { title: "Agents" };
 
 interface Props{
     searchParams:Promise<SearchParams>;
