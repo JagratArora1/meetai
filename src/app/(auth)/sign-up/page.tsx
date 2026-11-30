@@ -8,7 +8,7 @@ const page = async () => {
             headers: await headers(),
         });
         if (!!session) {
-            redirect("/sign-in");
+            redirect("/");
         }
     return <SignUpView/>
 }
