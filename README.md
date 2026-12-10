@@ -2,6 +2,17 @@
 
 MeetAI is a modern web application that enables AI-powered meetings and conversations. Create, manage, and enhance your meetings with intelligent AI agents.
 
+**Live:** <https://meetai.jagratarora.com>
+
+## Demo video (3 minutes, with sound)
+
+[![MeetAI demo video: an AI agent answering in a live call, then the summary, transcript and Ask AI, 3 minutes, with sound](docs/demo-video.jpg)](https://www.jagratarora.com/videos/meetai-demo.mp4)
+
+Recorded by a Playwright script against the live site: a new account makes an agent and a meeting,
+asks the agent a question in a call, and reads the summary afterwards. The narrator is a local
+text-to-speech voice (Piper) reading the captions, and so is the question asked in the call; the
+agent's answer is its real voice, recorded from the call. The wait for the summary is cut.
+
 ## Features
 
 - 🤖 **AI Agents**: Create and customize AI agents with specific instructions for different meeting purposes
